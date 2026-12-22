@@ -1,7 +1,7 @@
-# Three State Switch Card
+# Off Auto On Card
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
-[![Validate](https://github.com/decarufe/three-state-switch-card/actions/workflows/validate.yml/badge.svg)](https://github.com/decarufe/three-state-switch-card/actions/workflows/validate.yml)
+[![Validate](https://github.com/decarufe/off-auto-on-card/actions/workflows/validate.yml/badge.svg)](https://github.com/decarufe/off-auto-on-card/actions/workflows/validate.yml)
 
 A reusable **Off / Auto / On** control for Home Assistant dashboards.
 
@@ -28,21 +28,21 @@ The card follows your Home Assistant language (English and French included) and 
 ### HACS (recommended)
 
 1. HACS → ⋮ → **Custom repositories**
-2. Repository: `https://github.com/decarufe/three-state-switch-card`, type: **Dashboard**
-3. Search for **Three State Switch Card**, download it, then reload your browser.
+2. Repository: `https://github.com/decarufe/off-auto-on-card`, type: **Dashboard**
+3. Search for **Off Auto On Card**, download it, then reload your browser.
 
 ### Manual
 
-1. Copy `dist/three-state-switch-card.js` to `<config>/www/`.
-2. Settings → Dashboards → ⋮ → **Resources** → add `/local/three-state-switch-card.js` as a **JavaScript module**.
+1. Copy `dist/off-auto-on-card.js` to `<config>/www/`.
+2. Settings → Dashboards → ⋮ → **Resources** → add `/local/off-auto-on-card.js` as a **JavaScript module**.
 3. Reload your browser.
 
 ## Configuration
 
-Add the card from the card picker (**Three State Switch Card**) and use the visual editor, or in YAML:
+Add the card from the card picker (**Off Auto On Card**) and use the visual editor, or in YAML:
 
 ```yaml
-type: custom:three-state-switch-card
+type: custom:off-auto-on-card
 name: Living room lights
 icon: mdi:sofa
 entities:
@@ -72,7 +72,7 @@ Tapping the name opens the *more info* dialog of the first entity.
 Everything on one line, custom labels:
 
 ```yaml
-type: custom:three-state-switch-card
+type: custom:off-auto-on-card
 name: Garage
 entities: switch.garage_light
 automation: automation.garage_presence
@@ -83,7 +83,7 @@ labels: { off: Off, auto: Motion, on: Always on }
 Wall switch with a built-in motion sensor (no automation needed):
 
 ```yaml
-type: custom:three-state-switch-card
+type: custom:off-auto-on-card
 name: Stairs
 entities: switch.stairs
 automations: switch.stairs_motion_sensor
@@ -114,14 +114,14 @@ La carte suit la langue de Home Assistant (anglais et français inclus) et offre
 
 ### Installation
 
-**HACS :** HACS → ⋮ → **Dépôts personnalisés** → `https://github.com/decarufe/three-state-switch-card`, type **Dashboard**, puis téléchargez **Three State Switch Card** et rechargez le navigateur.
+**HACS :** HACS → ⋮ → **Dépôts personnalisés** → `https://github.com/decarufe/off-auto-on-card`, type **Dashboard**, puis téléchargez **Off Auto On Card** et rechargez le navigateur.
 
-**Manuelle :** copiez `dist/three-state-switch-card.js` dans `<config>/www/`, puis ajoutez la ressource `/local/three-state-switch-card.js` (type *module JavaScript*) dans Paramètres → Tableaux de bord → ⋮ → **Ressources**.
+**Manuelle :** copiez `dist/off-auto-on-card.js` dans `<config>/www/`, puis ajoutez la ressource `/local/off-auto-on-card.js` (type *module JavaScript*) dans Paramètres → Tableaux de bord → ⋮ → **Ressources**.
 
 ### Configuration
 
 ```yaml
-type: custom:three-state-switch-card
+type: custom:off-auto-on-card
 name: Lumières du salon
 entities:
   - switch.lampe_salon

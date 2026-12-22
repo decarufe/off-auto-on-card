@@ -1,6 +1,6 @@
 /*
- * Three State Switch Card
- * https://github.com/decarufe/three-state-switch-card
+ * Off Auto On Card
+ * https://github.com/decarufe/off-auto-on-card
  *
  * A reusable Off / Auto / On control for Home Assistant dashboards.
  *
@@ -14,7 +14,7 @@
  *   else                 -> Off
  *
  * Example:
- *   type: custom:three-state-switch-card
+ *   type: custom:off-auto-on-card
  *   name: Living room lights
  *   entities:
  *     - switch.living_room_lamp
@@ -28,7 +28,7 @@
  * MIT License
  */
 
-const VERSION = "1.2.0";
+const VERSION = "2.0.0";
 
 // ---------- translations ----------
 
@@ -37,7 +37,7 @@ const TRANSLATIONS = {
     unavailable: "unavailable",
     error: "Error",
     missing_entities: "Add at least one entity to control (entities).",
-    stub_name: "Three state control",
+    stub_name: "Off / Auto / On control",
     editor: {
       name: "Name",
       icon: "Icon (optional)",
@@ -116,9 +116,9 @@ function normalizeConfig(config) {
 
 // ---------- card ----------
 
-class ThreeStateSwitchCard extends HTMLElement {
+class OffAutoOnCard extends HTMLElement {
   static getConfigElement() {
-    return document.createElement("three-state-switch-card-editor");
+    return document.createElement("off-auto-on-card-editor");
   }
 
   static getStubConfig(hass) {
@@ -242,9 +242,9 @@ class ThreeStateSwitchCard extends HTMLElement {
         button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
         button ha-icon { --mdc-icon-size: 18px; }
         button.active { color: #fff; font-weight: 700; }
-        button.active.off  { background: var(--tssc-off); }
-        button.active.auto { background: var(--tssc-auto); }
-        button.active.on   { background: var(--tssc-on); color: #1c1c1c; }
+        button.active.off  { background: var(--oaoc-off); }
+        button.active.auto { background: var(--oaoc-auto); }
+        button.active.on   { background: var(--oaoc-on); color: #1c1c1c; }
         .busy button { opacity: .6; pointer-events: none; }
         .unavailable button { opacity: .5; }
       </style>
@@ -267,9 +267,9 @@ class ThreeStateSwitchCard extends HTMLElement {
         </div>
       </ha-card>`;
     this._root = this.shadowRoot.querySelector(".root");
-    this._root.style.setProperty("--tssc-off", c.colors.off);
-    this._root.style.setProperty("--tssc-auto", c.colors.auto);
-    this._root.style.setProperty("--tssc-on", c.colors.on);
+    this._root.style.setProperty("--oaoc-off", c.colors.off);
+    this._root.style.setProperty("--oaoc-auto", c.colors.auto);
+    this._root.style.setProperty("--oaoc-on", c.colors.on);
     this.shadowRoot.querySelectorAll("button").forEach((b) =>
       b.addEventListener("click", (ev) => {
         ev.stopPropagation();
@@ -342,7 +342,7 @@ function editorSchema(hass) {
   ];
 }
 
-class ThreeStateSwitchCardEditor extends HTMLElement {
+class OffAutoOnCardEditor extends HTMLElement {
   setConfig(config) {
     const c = normalizeConfig(config || {});
     this._config = {
@@ -382,20 +382,20 @@ class ThreeStateSwitchCardEditor extends HTMLElement {
   }
 }
 
-if (!customElements.get("three-state-switch-card")) {
-  customElements.define("three-state-switch-card", ThreeStateSwitchCard);
-  customElements.define("three-state-switch-card-editor", ThreeStateSwitchCardEditor);
+if (!customElements.get("off-auto-on-card")) {
+  customElements.define("off-auto-on-card", OffAutoOnCard);
+  customElements.define("off-auto-on-card-editor", OffAutoOnCardEditor);
   window.customCards = window.customCards || [];
   window.customCards.push({
-    type: "three-state-switch-card",
-    name: "Three State Switch Card",
+    type: "off-auto-on-card",
+    name: "Off Auto On Card",
     description:
       "Off / Auto / On control for one or more entities. Auto re-enables the automations that normally drive them.",
     preview: true,
-    documentationURL: "https://github.com/decarufe/three-state-switch-card",
+    documentationURL: "https://github.com/decarufe/off-auto-on-card",
   });
   console.info(
-    `%c THREE-STATE-SWITCH-CARD %c ${VERSION} `,
+    `%c OFF-AUTO-ON-CARD %c ${VERSION} `,
     "background:#03a9f4;color:#fff;font-weight:bold",
     ""
   );
