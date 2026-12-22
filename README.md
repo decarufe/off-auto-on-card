@@ -66,6 +66,7 @@ layout: stacked
 | `show_name` | boolean | `true` | Show the name. Hidden, it stays available as a tooltip. |
 | `show_icon` | boolean | `true` | Show the card icon. The name and the icon can't both be hidden: if both are `false`, the name is shown. |
 | `show_icons` | boolean | `true` | Show icons inside the buttons |
+| `show_labels` | boolean | `true` | Show the state names (Off / Auto / On) inside the buttons. Hidden, they stay available as tooltips and for screen readers. Icons and state names can't both be hidden: if both are `false`, the state names are shown. |
 | `icon_style` | string | `mdi` | Button icons: `mdi` (power-off / robot / power-on), `dial`, `toggle`, `bulb`, `presence` (night / presence / day) or `shapes`. See below. |
 | `labels` | map | `{off: Off, auto: Auto, on: On}` | Button labels |
 | `colors` | map | red / primary / amber | Background of the active button, any CSS color or variable |
@@ -152,6 +153,7 @@ labels: { off: Éteint, auto: Auto, on: Allumé }   # facultatif
 Les options sont les mêmes que dans le tableau anglais ci-dessus. Quelques précisions :
 
 - `show_name` / `show_icon` masquent le nom ou l'icône de la carte. Les deux ne peuvent pas être masqués en même temps : dans ce cas, le nom reste affiché.
+- `show_labels` masque les noms d'état (Off / Auto / On) dans les boutons ; ils restent en infobulle. Les icônes et les noms d'état ne peuvent pas être masqués en même temps : dans ce cas, les noms d'état restent affichés.
 - `icon_style` choisit les icônes des boutons : `mdi` (par défaut), `dial` (cadran), `toggle` (interrupteur), `bulb` (ampoule), `presence` (nuit / présence / jour) ou `shapes` (géométrique).
 
 **À savoir :** en mode *Off* ou *On*, la carte ne s'oppose pas aux changements manuels ; et le retour en *Auto* réactive seulement les automatisations, sans modifier l'état actuel des lumières.

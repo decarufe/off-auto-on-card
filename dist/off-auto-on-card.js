@@ -24,6 +24,7 @@
  *   icon: mdi:sofa          # optional
  *   show_name: true         # show_name / show_icon: at least one stays visible
  *   show_icon: true
+ *   show_labels: true       # show_labels / show_icons: at least one stays visible
  *   icon_style: dial        # mdi (default), dial, toggle, bulb, presence, shapes
  *   labels: { off: Off, auto: Auto, on: On }          # optional
  *   colors: { off: red, auto: '#03a9f4', on: amber }  # optional
@@ -31,7 +32,7 @@
  * MIT License
  */
 
-const VERSION = "2.1.0";
+const VERSION = "2.2.0";
 
 // ---------- translations ----------
 
@@ -50,6 +51,7 @@ const TRANSLATIONS = {
       show_name: "Show name",
       show_icon: "Show card icon",
       show_icons: "Show icons in buttons",
+      show_labels: "Show state names in buttons",
       icon_style: "Button icon style",
       icon_mdi: "Standard (Material Design)",
       icon_dial: "Dial",
@@ -75,6 +77,7 @@ const TRANSLATIONS = {
       show_name: "Afficher le nom",
       show_icon: "Afficher l'icône de la carte",
       show_icons: "Afficher les icônes dans les boutons",
+      show_labels: "Afficher les noms d'état dans les boutons",
       icon_style: "Style des icônes des boutons",
       icon_mdi: "Standard (Material Design)",
       icon_dial: "Cadran",
@@ -166,6 +169,14 @@ function headerVisibility(config) {
   return show_name || show_icon ? { show_name, show_icon } : { show_name: true, show_icon: false };
 }
 
+// Same rule for the buttons: icons and state names can't both be hidden;
+// if both are turned off, the state names are shown.
+function buttonVisibility(config) {
+  const show_icons = config.show_icons !== false;
+  const show_labels = config.show_labels !== false;
+  return show_icons || show_labels ? { show_icons, show_labels } : { show_icons: false, show_labels: true };
+}
+
 function normalizeConfig(config) {
   const entities = [...toList(config.entities), ...toList(config.entity)];
   const automations = [...toList(config.automations), ...toList(config.automation)];
@@ -177,7 +188,7 @@ function normalizeConfig(config) {
     labels: { ...DEFAULT_LABELS, ...(config.labels || {}) },
     colors: { ...DEFAULT_COLORS, ...(config.colors || {}) },
     ...headerVisibility(config),
-    show_icons: config.show_icons !== false,
+    ...buttonVisibility(config),
     icon_style: ICON_STYLES.includes(config.icon_style) ? config.icon_style : "mdi",
   };
 }
@@ -327,8 +338,8 @@ class OffAutoOnCard extends HTMLElement {
             ${modes
               .map((m) => {
                 const label = escapeHtml(c.labels[m]);
-                return `<button class="${m}" data-mode="${m}" role="radio" aria-checked="false" title="${label}">
-                  ${c.show_icons ? buttonIcon(c.icon_style, m) : ""}<span>${label}</span>
+                return `<button class="${m}" data-mode="${m}" role="radio" aria-checked="false" title="${label}" aria-label="${label}">
+                  ${c.show_icons ? buttonIcon(c.icon_style, m) : ""}${c.show_labels ? `<span>${label}</span>` : ""}
                 </button>`;
               })
               .join("")}
@@ -414,6 +425,7 @@ function editorSchema(hass) {
     { name: "show_name", selector: { boolean: {} } },
     { name: "show_icon", selector: { boolean: {} } },
     { name: "show_icons", selector: { boolean: {} } },
+    { name: "show_labels", selector: { boolean: {} } },
     {
       name: "icon_style",
       selector: {
@@ -437,6 +449,7 @@ class OffAutoOnCardEditor extends HTMLElement {
       show_name: c.show_name,
       show_icon: c.show_icon,
       show_icons: c.show_icons,
+      show_labels: c.show_labels,
       icon_style: c.icon_style,
     };
     delete this._config.entity;
@@ -462,6 +475,11 @@ class OffAutoOnCardEditor extends HTMLElement {
         if (value.show_name === false && value.show_icon === false) {
           if (this._config.show_name !== false) value.show_icon = true;
           else value.show_name = true;
+        }
+        // Same for the buttons: icons and state names.
+        if (value.show_icons === false && value.show_labels === false) {
+          if (this._config.show_icons !== false) value.show_labels = true;
+          else value.show_icons = true;
         }
         this._config = value;
         this._form.data = value;
