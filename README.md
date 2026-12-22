@@ -1,3 +1,5 @@
+<p align="center"><img src="https://raw.githubusercontent.com/decarufe/off-auto-on-card/main/images/icon.png" alt="Off Auto On Card" width="128" height="128"></p>
+
 # Off Auto On Card
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
@@ -61,9 +63,25 @@ layout: stacked
 | `name` | string | friendly name of the first entity | Card title |
 | `icon` | string | icon of the first entity | Header icon |
 | `layout` | `stacked` \| `inline` | `stacked` | `stacked`: name on one line, buttons below. `inline`: everything on one line. |
+| `show_name` | boolean | `true` | Show the name. Hidden, it stays available as a tooltip. |
+| `show_icon` | boolean | `true` | Show the card icon. The name and the icon can't both be hidden: if both are `false`, the name is shown. |
 | `show_icons` | boolean | `true` | Show icons inside the buttons |
+| `icon_style` | string | `mdi` | Button icons: `mdi` (power-off / robot / power-on), `dial`, `toggle`, `bulb`, `presence` (night / presence / day) or `shapes`. See below. |
 | `labels` | map | `{off: Off, auto: Auto, on: On}` | Button labels |
 | `colors` | map | red / primary / amber | Background of the active button, any CSS color or variable |
+
+Button icon styles (Off · Auto · On):
+
+| `icon_style` | Off | Auto | On |
+|---|---|---|---|
+| `mdi` | power off | robot | power on |
+| `dial` | dial pointing left | dial pointing up | dial pointing right |
+| `toggle` | knob on the left | knob in the middle | knob on the right, filled |
+| `bulb` | crossed-out bulb | bulb with an "A" | glowing bulb |
+| `presence` | moon | person with motion waves | sun |
+| `shapes` | empty circle | half-filled circle | filled circle |
+
+The built-in styles are inline SVG drawn with the button's text color, so they follow your theme and the active button colors.
 
 Tapping the name opens the *more info* dialog of the first entity.
 
@@ -131,7 +149,10 @@ layout: stacked   # ou inline : tout sur une ligne
 labels: { off: Éteint, auto: Auto, on: Allumé }   # facultatif
 ```
 
-Les options sont les mêmes que dans le tableau anglais ci-dessus.
+Les options sont les mêmes que dans le tableau anglais ci-dessus. Quelques précisions :
+
+- `show_name` / `show_icon` masquent le nom ou l'icône de la carte. Les deux ne peuvent pas être masqués en même temps : dans ce cas, le nom reste affiché.
+- `icon_style` choisit les icônes des boutons : `mdi` (par défaut), `dial` (cadran), `toggle` (interrupteur), `bulb` (ampoule), `presence` (nuit / présence / jour) ou `shapes` (géométrique).
 
 **À savoir :** en mode *Off* ou *On*, la carte ne s'oppose pas aux changements manuels ; et le retour en *Auto* réactive seulement les automatisations, sans modifier l'état actuel des lumières.
 

@@ -22,13 +22,16 @@
  *     - automation.living_room_presence_lights
  *   layout: stacked         # or inline (everything on one line)
  *   icon: mdi:sofa          # optional
+ *   show_name: true         # show_name / show_icon: at least one stays visible
+ *   show_icon: true
+ *   icon_style: dial        # mdi (default), dial, toggle, bulb, presence, shapes
  *   labels: { off: Off, auto: Auto, on: On }          # optional
  *   colors: { off: red, auto: '#03a9f4', on: amber }  # optional
  *
  * MIT License
  */
 
-const VERSION = "2.0.0";
+const VERSION = "2.1.0";
 
 // ---------- translations ----------
 
@@ -44,7 +47,16 @@ const TRANSLATIONS = {
       entities: "Entities to control",
       automations: "Auto mode: automations (or switches) to turn on / off",
       layout: "Layout",
+      show_name: "Show name",
+      show_icon: "Show card icon",
       show_icons: "Show icons in buttons",
+      icon_style: "Button icon style",
+      icon_mdi: "Standard (Material Design)",
+      icon_dial: "Dial",
+      icon_toggle: "Toggle",
+      icon_bulb: "Light bulb",
+      icon_presence: "Night / presence / day",
+      icon_shapes: "Shapes",
       layout_stacked: "Name on top, buttons below",
       layout_inline: "Everything on one line",
     },
@@ -60,7 +72,16 @@ const TRANSLATIONS = {
       entities: "Entités à contrôler",
       automations: "Mode Auto : automatisations (ou interrupteurs) à activer / désactiver",
       layout: "Disposition",
+      show_name: "Afficher le nom",
+      show_icon: "Afficher l'icône de la carte",
       show_icons: "Afficher les icônes dans les boutons",
+      icon_style: "Style des icônes des boutons",
+      icon_mdi: "Standard (Material Design)",
+      icon_dial: "Cadran",
+      icon_toggle: "Interrupteur",
+      icon_bulb: "Ampoule",
+      icon_presence: "Nuit / présence / jour",
+      icon_shapes: "Géométrique",
       layout_stacked: "Nom au-dessus, boutons en dessous",
       layout_inline: "Tout sur une seule ligne",
     },
@@ -89,6 +110,43 @@ const DEFAULT_ICONS = {
   auto: "mdi:robot-outline",
   on: "mdi:power-on",
 };
+// Built-in icon sets (inline SVG, 24x24, drawn with currentColor).
+const BULB =
+  '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5.9 1.3.9 2.2h5.4c0-.9.3-1.7.9-2.2A6 6 0 0 0 12 3z"/>';
+const TOGGLE = '<rect x="2" y="7" width="20" height="10" rx="5"/>';
+const DIAL = (d) =>
+  `<circle cx="12" cy="12" r="9"/><path d="${d}"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>`;
+const ICON_SETS = {
+  dial: { off: DIAL("M12 12 7 7"), auto: DIAL("M12 12V5"), on: DIAL("m12 12 5-5") },
+  toggle: {
+    off: TOGGLE + '<circle cx="7" cy="12" r="2.5"/>',
+    auto: TOGGLE + '<circle cx="12" cy="12" r="2.5"/>',
+    on: TOGGLE + '<circle cx="17" cy="12" r="2.5" fill="currentColor"/>',
+  },
+  bulb: {
+    off: BULB + '<path d="m3 3 18 18"/>',
+    auto: BULB + '<path d="m10.3 12 1.7-4 1.7 4M10.9 10.6h2.2"/>',
+    on: BULB + '<path d="M2 9h1.5M20.5 9H22M4.5 2.5l1 1M19.5 2.5l-1 1"/>',
+  },
+  presence: {
+    off: '<path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/>',
+    auto: '<circle cx="8" cy="5" r="2"/><path d="M8 8v6M5 21l3-7 3 7M5 11h6M15 8.5a5 5 0 0 1 0 7M18 5.5a9 9 0 0 1 0 13"/>',
+    on: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  },
+  shapes: {
+    off: '<circle cx="12" cy="12" r="8"/>',
+    auto: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>',
+    on: '<circle cx="12" cy="12" r="8" fill="currentColor"/>',
+  },
+};
+const ICON_STYLES = ["mdi", ...Object.keys(ICON_SETS)];
+
+function buttonIcon(style, mode) {
+  const set = ICON_SETS[style];
+  if (!set) return `<ha-icon icon="${DEFAULT_ICONS[mode]}"></ha-icon>`;
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${set[mode]}</svg>`;
+}
+
 const DEFAULT_COLORS = {
   off: "var(--red-color, #db4437)",
   auto: "var(--primary-color, #03a9f4)",
@@ -100,6 +158,14 @@ const toList = (v) => (v == null || v === "" ? [] : Array.isArray(v) ? v : [v]);
 const escapeHtml = (s) =>
   String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
 
+// The name and the card icon can each be hidden, but never both:
+// if both are turned off, the name is shown.
+function headerVisibility(config) {
+  const show_name = config.show_name !== false;
+  const show_icon = config.show_icon !== false;
+  return show_name || show_icon ? { show_name, show_icon } : { show_name: true, show_icon: false };
+}
+
 function normalizeConfig(config) {
   const entities = [...toList(config.entities), ...toList(config.entity)];
   const automations = [...toList(config.automations), ...toList(config.automation)];
@@ -110,7 +176,9 @@ function normalizeConfig(config) {
     layout: config.layout === "inline" ? "inline" : "stacked",
     labels: { ...DEFAULT_LABELS, ...(config.labels || {}) },
     colors: { ...DEFAULT_COLORS, ...(config.colors || {}) },
+    ...headerVisibility(config),
     show_icons: config.show_icons !== false,
+    icon_style: ICON_STYLES.includes(config.icon_style) ? config.icon_style : "mdi",
   };
 }
 
@@ -241,6 +309,7 @@ class OffAutoOnCard extends HTMLElement {
         button:hover { background: rgba(127,127,127,.15); }
         button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
         button ha-icon { --mdc-icon-size: 18px; }
+        button svg { width: 18px; height: 18px; flex: none; }
         button.active { color: #fff; font-weight: 700; }
         button.active.off  { background: var(--oaoc-off); }
         button.active.auto { background: var(--oaoc-auto); }
@@ -251,15 +320,15 @@ class OffAutoOnCard extends HTMLElement {
       <ha-card>
         <div class="root ${c.layout}">
           <div class="header">
-            ${c.icon ? `<ha-icon icon="${escapeHtml(c.icon)}"></ha-icon>` : `<ha-state-icon></ha-state-icon>`}
-            <span class="name"></span><span class="warn" hidden>${escapeHtml(t(this._hass, "unavailable"))}</span>
+            ${!c.show_icon ? "" : c.icon ? `<ha-icon icon="${escapeHtml(c.icon)}"></ha-icon>` : `<ha-state-icon></ha-state-icon>`}
+            <span class="name"${c.show_name ? "" : " hidden"}></span><span class="warn" hidden>${escapeHtml(t(this._hass, "unavailable"))}</span>
           </div>
           <div class="buttons" role="radiogroup">
             ${modes
               .map((m) => {
                 const label = escapeHtml(c.labels[m]);
                 return `<button class="${m}" data-mode="${m}" role="radio" aria-checked="false" title="${label}">
-                  ${c.show_icons ? `<ha-icon icon="${DEFAULT_ICONS[m]}"></ha-icon>` : ""}<span>${label}</span>
+                  ${c.show_icons ? buttonIcon(c.icon_style, m) : ""}<span>${label}</span>
                 </button>`;
               })
               .join("")}
@@ -290,6 +359,10 @@ class OffAutoOnCard extends HTMLElement {
     const first = this._hass.states[c.entities[0]];
     const name = c.name || (first && first.attributes.friendly_name) || c.entities[0];
     this.shadowRoot.querySelector(".name").textContent = name;
+    // With the name hidden, keep it as a tooltip and accessible label.
+    const header = this.shadowRoot.querySelector(".header");
+    if (c.show_name) header.removeAttribute("title");
+    else header.setAttribute("title", name);
     const si = this.shadowRoot.querySelector("ha-state-icon");
     if (si) {
       si.hass = this._hass;
@@ -338,7 +411,18 @@ function editorSchema(hass) {
         },
       },
     },
+    { name: "show_name", selector: { boolean: {} } },
+    { name: "show_icon", selector: { boolean: {} } },
     { name: "show_icons", selector: { boolean: {} } },
+    {
+      name: "icon_style",
+      selector: {
+        select: {
+          mode: "dropdown",
+          options: ICON_STYLES.map((v) => ({ value: v, label: t(hass, `editor.icon_${v}`) })),
+        },
+      },
+    },
   ];
 }
 
@@ -350,7 +434,10 @@ class OffAutoOnCardEditor extends HTMLElement {
       entities: c.entities,
       automations: c.automations,
       layout: c.layout,
+      show_name: c.show_name,
+      show_icon: c.show_icon,
       show_icons: c.show_icons,
+      icon_style: c.icon_style,
     };
     delete this._config.entity;
     delete this._config.automation;
@@ -370,8 +457,16 @@ class OffAutoOnCardEditor extends HTMLElement {
       this._form = document.createElement("ha-form");
       this._form.computeLabel = (s) => t(this._hass, `editor.${s.name}`) || s.name;
       this._form.addEventListener("value-changed", (ev) => {
+        const value = { ...ev.detail.value };
+        // Never hide both the name and the icon: switch the other one back on.
+        if (value.show_name === false && value.show_icon === false) {
+          if (this._config.show_name !== false) value.show_icon = true;
+          else value.show_name = true;
+        }
+        this._config = value;
+        this._form.data = value;
         const out = new Event("config-changed", { bubbles: true, composed: true });
-        out.detail = { config: { ...ev.detail.value } };
+        out.detail = { config: value };
         this.dispatchEvent(out);
       });
       this.appendChild(this._form);
