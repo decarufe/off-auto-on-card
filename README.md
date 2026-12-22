@@ -1,0 +1,140 @@
+# Three State Switch Card
+
+[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
+[![Validate](https://github.com/decarufe/three-state-switch-card/actions/workflows/validate.yml/badge.svg)](https://github.com/decarufe/three-state-switch-card/actions/workflows/validate.yml)
+
+A reusable **Off / Auto / On** control for Home Assistant dashboards.
+
+Typical use: lights that are normally driven by a presence automation, where you sometimes want to force them off or on without the automation getting in the way.
+
+*[Version française plus bas](#français)*
+
+| Button | What it does |
+|---|---|
+| **Off** | Turns the *auto* entities off (e.g. disables the automations), then turns the entities off |
+| **Auto** | Turns the *auto* entities back on, so the automations take control again |
+| **On** | Turns the *auto* entities off, then turns the entities on |
+
+The active mode is **derived from the real state**, so no helper is needed and the card stays correct when something changes elsewhere:
+
+1. any *auto* entity is on → **Auto**
+2. otherwise any controlled entity is on → **On**
+3. otherwise → **Off**
+
+The card follows your Home Assistant language (English and French included) and comes with a visual editor.
+
+## Installation
+
+### HACS (recommended)
+
+1. HACS → ⋮ → **Custom repositories**
+2. Repository: `https://github.com/decarufe/three-state-switch-card`, type: **Dashboard**
+3. Search for **Three State Switch Card**, download it, then reload your browser.
+
+### Manual
+
+1. Copy `dist/three-state-switch-card.js` to `<config>/www/`.
+2. Settings → Dashboards → ⋮ → **Resources** → add `/local/three-state-switch-card.js` as a **JavaScript module**.
+3. Reload your browser.
+
+## Configuration
+
+Add the card from the card picker (**Three State Switch Card**) and use the visual editor, or in YAML:
+
+```yaml
+type: custom:three-state-switch-card
+name: Living room lights
+icon: mdi:sofa
+entities:
+  - switch.living_room_lamp_1
+  - switch.living_room_lamp_2
+automations:
+  - automation.living_room_lights_on_presence
+  - automation.living_room_lights_off_no_presence
+layout: stacked
+```
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `entities` | list | **required** | Entities to turn on / off (`switch`, `light`, `fan`, `input_boolean`, … anything `homeassistant.turn_on` supports). `entity` (single) is also accepted. |
+| `automations` | list | — | Entities that represent the *auto* mode. Usually automations, but any toggleable entity works (e.g. the built-in motion sensor switch of a smart wall switch). `automation` (single) is also accepted. Without it, only **Off** and **On** are shown. |
+| `name` | string | friendly name of the first entity | Card title |
+| `icon` | string | icon of the first entity | Header icon |
+| `layout` | `stacked` \| `inline` | `stacked` | `stacked`: name on one line, buttons below. `inline`: everything on one line. |
+| `show_icons` | boolean | `true` | Show icons inside the buttons |
+| `labels` | map | `{off: Off, auto: Auto, on: On}` | Button labels |
+| `colors` | map | red / primary / amber | Background of the active button, any CSS color or variable |
+
+Tapping the name opens the *more info* dialog of the first entity.
+
+### Examples
+
+Everything on one line, custom labels:
+
+```yaml
+type: custom:three-state-switch-card
+name: Garage
+entities: switch.garage_light
+automation: automation.garage_presence
+layout: inline
+labels: { off: Off, auto: Motion, on: Always on }
+```
+
+Wall switch with a built-in motion sensor (no automation needed):
+
+```yaml
+type: custom:three-state-switch-card
+name: Stairs
+entities: switch.stairs
+automations: switch.stairs_motion_sensor
+```
+
+### Notes
+
+- In **Off** and **On** modes the card does not fight manual changes: if someone turns a light on while in *Off*, the card simply shows *On*. Use an automation if you need to enforce a state.
+- Switching back to **Auto** only re-enables the automations; the lights stay as they are until the automations next run.
+
+---
+
+## Français
+
+Un contrôle **Off / Auto / On** réutilisable pour les tableaux de bord Home Assistant.
+
+Cas typique : des lumières normalement gérées par une automatisation de présence, que l'on veut parfois forcer éteintes ou allumées sans que l'automatisation s'en mêle.
+
+| Bouton | Effet |
+|---|---|
+| **Off** | Désactive les entités *auto* (par ex. les automatisations), puis éteint les entités |
+| **Auto** | Réactive les entités *auto* : les automatisations reprennent le contrôle |
+| **On** | Désactive les entités *auto*, puis allume les entités |
+
+Le mode affiché est **déduit de l'état réel** (aucun helper nécessaire) : une entité *auto* active → **Auto** ; sinon une entité allumée → **On** ; sinon **Off**.
+
+La carte suit la langue de Home Assistant (anglais et français inclus) et offre un éditeur visuel.
+
+### Installation
+
+**HACS :** HACS → ⋮ → **Dépôts personnalisés** → `https://github.com/decarufe/three-state-switch-card`, type **Dashboard**, puis téléchargez **Three State Switch Card** et rechargez le navigateur.
+
+**Manuelle :** copiez `dist/three-state-switch-card.js` dans `<config>/www/`, puis ajoutez la ressource `/local/three-state-switch-card.js` (type *module JavaScript*) dans Paramètres → Tableaux de bord → ⋮ → **Ressources**.
+
+### Configuration
+
+```yaml
+type: custom:three-state-switch-card
+name: Lumières du salon
+entities:
+  - switch.lampe_salon
+automations:
+  - automation.salon_presence
+layout: stacked   # ou inline : tout sur une ligne
+labels: { off: Éteint, auto: Auto, on: Allumé }   # facultatif
+```
+
+Les options sont les mêmes que dans le tableau anglais ci-dessus.
+
+**À savoir :** en mode *Off* ou *On*, la carte ne s'oppose pas aux changements manuels ; et le retour en *Auto* réactive seulement les automatisations, sans modifier l'état actuel des lumières.
+
+## License
+
+[MIT](LICENSE)
